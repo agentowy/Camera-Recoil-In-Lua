@@ -1,0 +1,50 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local CameraConfig = require(ReplicatedStorage.FPS.Config.CameraConfig)
+local smooth = require(ReplicatedStorage.FPS.Utils.Smooth)
+
+local camera = Workspace.CurrentCamera
+
+local recoilOffset = Vector2.new(0, 0)
+local fovOffset = 0
+
+local function step(dt)
+	-- apply recoil rotation
+	camera.CFrame = camera.CFrame * CFrame.Angles(
+		recoilOffset.Y * dt,
+		recoilOffset.X * dt,
+		0
+	)
+
+	-- apply fov kick
+	camera.FieldOfView = CameraConfig.BaseFOV + fovOffset
+
+	-- recoil recovery
+	recoilOffset = recoilOffset:Lerp(
+		Vector2.zero,
+		math.clamp(dt * CameraConfig.RecoilReturnSpeed, 0, 1)
+	)
+
+	fovOffset = smooth(
+		fovOffset,
+		0,
+		math.clamp(dt * CameraConfig.FovReturnSpeed, 0, 1)
+	)
+end
+
+local CameraRecoil = {}
+
+function CameraRecoil:Kick(amount: Vector2)
+	fovOffset = CameraConfig.FovKick
+	recoilOffset += amount
+end
+
+RunService:BindToRenderStep(
+	"FPS_CameraRecoil",
+	Enum.RenderPriority.Camera.Value + 1,
+	step
+)
+
+return CameraRecoil
