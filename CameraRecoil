@@ -11,17 +11,14 @@ local recoilOffset = Vector2.new(0, 0)
 local fovOffset = 0
 
 local function step(dt)
-	-- apply recoil rotation
 	camera.CFrame = camera.CFrame * CFrame.Angles(
 		recoilOffset.Y * dt,
 		recoilOffset.X * dt,
 		0
 	)
 
-	-- apply fov kick
 	camera.FieldOfView = CameraConfig.BaseFOV + fovOffset
 
-	-- recoil recovery
 	recoilOffset = recoilOffset:Lerp(
 		Vector2.zero,
 		math.clamp(dt * CameraConfig.RecoilReturnSpeed, 0, 1)
